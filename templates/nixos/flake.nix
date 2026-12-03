@@ -4,7 +4,7 @@
   inputs = {
     # The current stable release. For newer packages sooner, with more changes between
     # rebuilds, the rolling one is "github:NixOS/nixpkgs/nixos-unstable".
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     eznix = {
       url = "github:kalken/eznix";
       inputs.nixpkgs.follows = "nixpkgs";

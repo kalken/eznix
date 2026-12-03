@@ -2,7 +2,7 @@
   "home": {
     "username": "YOUR-USER-NAME",
     "homeDirectory": "/home/YOUR-USER-NAME",
-    "stateVersion": "26.05"
+    "stateVersion": "26.11"
   },
   "programs": {
     "home-manager": {

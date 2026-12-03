@@ -59,7 +59,7 @@ To move your `configuration.nix` into the editor afterwards, see
 mkdir -p ~/.config/nix-darwin && cd ~/.config/nix-darwin
 nix --extra-experimental-features 'nix-command flakes' flake init -t github:kalken/eznix#darwin
 sed -i '' "s/YOUR-USER-NAME/$USER/" eznix/system.json
-sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/nix-darwin-26.05#darwin-rebuild -- switch --flake "$HOME/.config/nix-darwin#default"
+sudo nix --extra-experimental-features 'nix-command flakes' run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake "$HOME/.config/nix-darwin#default"
 ```
 
 **Other Linux**
@@ -69,7 +69,7 @@ mkdir -p ~/.config/home-manager && cd ~/.config/home-manager
 nix --extra-experimental-features 'nix-command flakes' flake init -t github:kalken/eznix#home
 sed -i "s/YOUR-USER-NAME/$USER/g" eznix/home.json
 echo "a-password-of-your-own" > ~/.config/eznix-password && chmod 600 ~/.config/eznix-password
-nix --extra-experimental-features 'nix-command flakes' run home-manager/release-26.05 -- switch --flake "$HOME/.config/home-manager#default"
+nix --extra-experimental-features 'nix-command flakes' run home-manager/release-26.11 -- switch --flake "$HOME/.config/home-manager#default"
 ```
 
 The last line takes a few minutes the first time. When it is done, open
@@ -88,7 +88,7 @@ Then, in the page:
 Nothing on your computer changes until that last step. The button at the top left saves
 without rebuilding.
 
-The `flake.nix` you got builds on the current stable release, 26.05. If you would rather
+The `flake.nix` you got builds on the current stable release, 26.11. If you would rather
 have the newest packages, the comment at its top names what to put there instead.
 
 ## ⚡ For those who know Nix
