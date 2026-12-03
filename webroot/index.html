@@ -3473,8 +3473,9 @@ function mdToHtml(md) {
     else { if (inList) { out.push('</ul>'); inList = false; } out.push(ln); }
   }
   if (inList) out.push('</ul>');
-  // Paragraphs & line breaks
-  md = out.join('\n').replace(/\n{2,}/g, '\x03').replace(/\n/g, '<br>').replace(/\x03/g, '</p><p>');
+  // Paragraphs. A single line break is a space, as in Markdown: descriptions are wrapped in
+  // the source, and the tooltip wraps them again to its own width
+  md = out.join('\n').replace(/\n{2,}/g, '\x03').replace(/\n/g, ' ').replace(/\x03/g, '</p><p>');
   md = '<p>' + md + '</p>';
   // Restore inline code and code blocks
   md = md.replace(/\x02(\d+)\x02/g, (_, i) => `<code class="tt-inline">${_escHtml(codes[+i])}</code>`);
