@@ -1,6 +1,6 @@
 // The flakelock plugin: one button in the header, "Lock", beside System. Its menu lists every
 // flake.lock the server saved (flakelock.py), newest first, each with the inputs it changed
-// from the one before and their dates. The newest is the one in use, marked and not pressable;
+// from the one before and their dates. The one flake.lock is now is marked and not pressable;
 // pressing another writes it over flake.lock after a question; the ✕ deletes it. The list is
 // read each time it opens.
 

@@ -6,12 +6,13 @@
   POST delete?name=N    remove one
 
 A thread started with eznix looks at flake.lock every `interval` seconds, whether a page is
-open or not, and saves it as a backup as soon as it differs from the newest one: the lock that
-is there when eznix starts is saved at once, and every lock after it the moment it is seen,
+open or not, and saves it as a backup as soon as it differs from every one kept: the lock that
+is there when eznix starts is saved at once, and every new lock after it the moment it is seen,
 whoever wrote it (`nix flake update` in the terminal, a rebuild that rewrote it, an editor).
 So the lock from before an update is always already saved; it is not copied from flake.lock
-after the change, when it would be too late. A restore writes a lock like any other, so it is
-saved as the newest and can be undone from the list.
+after the change, when it would be too late. A lock that is already kept (a restored one, or an
+update that brought back what was there before) is not saved again: that backup is the one in
+use, where it stands in the list, and it is never the one pruned.
 
 Settings ([plugin.flakelock] in eznix.toml):
   backups   how many to keep (default 20)
@@ -85,7 +86,7 @@ def setup(api):
         api.debug(f'flake.lock saved as {os.path.basename(dest)}')
 
     def check():
-        """Save flake.lock if it differs from the newest backup. With no flake.lock nothing is
+        """Save flake.lock if it differs from every backup. With no flake.lock nothing is
         done: a lock that is gone is not one to keep."""
         with guard:
             try:
@@ -110,8 +111,9 @@ def setup(api):
                     save(old)
                 os.remove(legacy)
                 items = listing()
-            if not items or read(os.path.join(folder, items[0]['name'])) != data:
+            if all(read(os.path.join(folder, b['name'])) != data for b in items):
                 save(data)
+                # The oldest go, but never the one in use (the newest here, as it was just saved).
                 for b in listing()[keep:]:
                     try:
                         os.remove(os.path.join(folder, b['name']))
@@ -154,7 +156,7 @@ def setup(api):
         for i, b in enumerate(items):
             older = datas[i + 1] if i + 1 < len(datas) else None
             b['changes'] = changes(older, datas[i]) if older is not None and datas[i] is not None else []
-            b['current'] = i == 0 and datas[i] == now
+            b['current'] = datas[i] == now
         return {'backups': items}
 
     def named(req):
