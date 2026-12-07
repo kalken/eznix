@@ -1,0 +1,8 @@
+{
+  "name": "flakelock",
+  "description": "Keep a copy of flake.lock from before every change to it, and restore one.",
+  "server": "flakelock.py",
+  "scripts": [
+    "flakelock.js"
+  ]
+}

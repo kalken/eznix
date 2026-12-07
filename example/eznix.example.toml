@@ -133,6 +133,11 @@ backups  = 5                          # earlier versions kept of each file; 0: n
 # [plugin.documents]
 # auto_hide = true                    # an open document goes out of the way on a click outside it
 
+# A copy of flake.lock from before every change to it, restored from the Lock button.
+# [plugin.flakelock]
+# backups  = 20                       # how many to keep
+# interval = 5                        # seconds between looks at flake.lock
+
 # Export, import and restore of the whole flake.
 # [plugin.system]
 # backups  = 5                        # automatic backups kept; 0: none
