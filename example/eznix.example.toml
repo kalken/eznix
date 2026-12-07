@@ -135,7 +135,7 @@ backups  = 5                          # earlier versions kept of each file; 0: n
 
 # A copy of every flake.lock there has been, restored from the Lock button.
 # [plugin.flakelock]
-# backups  = 20                       # how many to keep
+# backups  = 5                        # how many to keep
 # interval = 5                        # seconds between looks at flake.lock
 
 # Export, import and restore of the whole flake.

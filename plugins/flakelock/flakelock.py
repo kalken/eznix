@@ -11,11 +11,14 @@ is there when eznix starts is saved at once, and every new lock after it the mom
 whoever wrote it (`nix flake update` in the terminal, a rebuild that rewrote it, an editor).
 So the lock from before an update is always already saved; it is not copied from flake.lock
 after the change, when it would be too late. A lock that is already kept (a restored one, or an
-update that brought back what was there before) is not saved again: that backup is the one in
-use, where it stands in the list, and it is never the one pruned.
+update that brought back what was there before) is not saved again: its backup is renamed to
+now and so moves to the top. The list is thus in the order the locks were last in use, the one
+in use is always the newest, and what is pruned is what has not been in use the longest. Left
+where it stood, a restored lock could be pruned at the next update, though it is then exactly
+the lock from before that update.
 
 Settings ([plugin.flakelock] in eznix.toml):
-  backups   how many to keep (default 20)
+  backups   how many to keep (default 5)
   interval  seconds between looks at flake.lock (default 5)
 """
 import datetime
@@ -36,7 +39,7 @@ def setup(api):
     folder = os.path.join(api.state_dir, 'flakelock')
     # Where an earlier version kept the last lock it saw, before it was one of the backups.
     legacy = os.path.join(folder, 'current.lock')
-    keep = max(1, int(api.config.get('backups', 20)))
+    keep = max(1, int(api.config.get('backups', 5)))
     interval = max(1, float(api.config.get('interval', 5)))
     guard = threading.Lock()
     seen = {'stat': None}     # (mtime_ns, size) of flake.lock when last compared
@@ -77,17 +80,21 @@ def setup(api):
             return m.group(1), int(m.group(2) or 0)
         return sorted(items, key=order, reverse=True)
 
-    def save(data):
+    def fresh_name():
         stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
         dest, i = os.path.join(folder, f'{PREFIX}{stamp}{SUFFIX}'), 1
         while os.path.exists(dest):
             dest, i = os.path.join(folder, f'{PREFIX}{stamp}-{i}{SUFFIX}'), i + 1
+        return dest
+
+    def save(data):
+        dest = fresh_name()
         write_closed(dest, data)
         api.debug(f'flake.lock saved as {os.path.basename(dest)}')
 
     def check():
-        """Save flake.lock if it differs from every backup. With no flake.lock nothing is
-        done: a lock that is gone is not one to keep."""
+        """Save flake.lock if it differs from every backup, or move the backup that holds it to
+        the top. With no flake.lock nothing is done: a lock that is gone is not one to keep."""
         with guard:
             try:
                 st = os.stat(lock_file)
@@ -111,14 +118,19 @@ def setup(api):
                     save(old)
                 os.remove(legacy)
                 items = listing()
-            if all(read(os.path.join(folder, b['name'])) != data for b in items):
+            same = next((b for b in items if read(os.path.join(folder, b['name'])) == data), None)
+            if same is None:
                 save(data)
-                # The oldest go, but never the one in use (the newest here, as it was just saved).
-                for b in listing()[keep:]:
-                    try:
-                        os.remove(os.path.join(folder, b['name']))
-                    except OSError:
-                        pass
+            elif same is not items[0]:
+                dest = fresh_name()
+                os.replace(os.path.join(folder, same['name']), dest)
+                api.debug(f'flake.lock is {same["name"]} again, now {os.path.basename(dest)}')
+            # The oldest go; never the one in use, which is the newest.
+            for b in listing()[keep:]:
+                try:
+                    os.remove(os.path.join(folder, b['name']))
+                except OSError:
+                    pass
             seen['stat'] = stat
 
     def watch():
