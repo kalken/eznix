@@ -462,7 +462,7 @@ so it works the same everywhere and can be left out. Ten ship with it:
 | Plugin | |
 |---|---|
 | [`system`](plugins/system/README.md) | the System button: back the whole flake up, restore a backup, import a zip over it, or a system from a list of places on the web, export it as one |
-| [`flakelock`](plugins/flakelock/README.md) | the Lock button: a copy of `flake.lock` from before every change to it, to put back after an update that went wrong |
+| [`flakelock`](plugins/flakelock/README.md) | the Lock button: a copy of every `flake.lock` there has been, to put back after an update that went wrong |
 | [`documents`](plugins/documents/README.md) | the Documents button: read the flake's Markdown files beside the editor |
 | [`files`](plugins/files/README.md) | the Nix files button, and others you set up: open the flake's files of a kind in your own editor, in a terminal beside the configuration |
 | [`uploads`](plugins/uploads/README.md) | buttons you set up: upload a file, such as a zip of WireGuard keys, to a folder of your choosing, closed to everyone else |

@@ -1,17 +1,17 @@
-"""Server half of the flakelock plugin: a copy of flake.lock from before every change to it.
+"""Server half of the flakelock plugin: a copy of every flake.lock there has been.
 
-  GET  backups          the backups, newest first, each with the inputs it differs in from
-                        the lock that came after it
+  GET  backups          the backups, newest first, each with the inputs it changed from the
+                        one before it, and `current` on the one flake.lock is now
   POST restore?name=N   write a backup over flake.lock
   POST delete?name=N    remove one
 
 A thread started with eznix looks at flake.lock every `interval` seconds, whether a page is
-open or not. It keeps the last lock it saw in its state folder (`current.lock`); when the file
-on disk differs from it, that copy becomes a backup and the new lock the copy. So a backup is
-made for any change, whoever made it (`nix flake update` in the terminal, a rebuild that
-rewrote the lock, an editor), and an update made while eznix was not running is caught at its
-next start, since the copy is on disk. A restore is such a change too, so it is undone the
-same way.
+open or not, and saves it as a backup as soon as it differs from the newest one: the lock that
+is there when eznix starts is saved at once, and every lock after it the moment it is seen,
+whoever wrote it (`nix flake update` in the terminal, a rebuild that rewrote it, an editor).
+So the lock from before an update is always already saved; it is not copied from flake.lock
+after the change, when it would be too late. A restore writes a lock like any other, so it is
+saved as the newest and can be undone from the list.
 
 Settings ([plugin.flakelock] in eznix.toml):
   backups   how many to keep (default 20)
@@ -33,7 +33,8 @@ NAME = re.compile(r'^flake-(\d{8}-\d{6})(?:-(\d+))?\.lock$')
 def setup(api):
     lock_file = os.path.join(api.flake, 'flake.lock')
     folder = os.path.join(api.state_dir, 'flakelock')
-    current = os.path.join(folder, 'current.lock')
+    # Where an earlier version kept the last lock it saw, before it was one of the backups.
+    legacy = os.path.join(folder, 'current.lock')
     keep = max(1, int(api.config.get('backups', 20)))
     interval = max(1, float(api.config.get('interval', 5)))
     guard = threading.Lock()
@@ -75,10 +76,17 @@ def setup(api):
             return m.group(1), int(m.group(2) or 0)
         return sorted(items, key=order, reverse=True)
 
+    def save(data):
+        stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+        dest, i = os.path.join(folder, f'{PREFIX}{stamp}{SUFFIX}'), 1
+        while os.path.exists(dest):
+            dest, i = os.path.join(folder, f'{PREFIX}{stamp}-{i}{SUFFIX}'), i + 1
+        write_closed(dest, data)
+        api.debug(f'flake.lock saved as {os.path.basename(dest)}')
+
     def check():
-        """Back up the kept copy if flake.lock differs from it. With no flake.lock nothing is
-        done: a lock that is gone is not a change worth a backup, and the copy stays for when
-        one comes back."""
+        """Save flake.lock if it differs from the newest backup. With no flake.lock nothing is
+        done: a lock that is gone is not one to keep."""
         with guard:
             try:
                 st = os.stat(lock_file)
@@ -95,21 +103,20 @@ def setup(api):
                 os.chmod(folder, 0o755)
             except OSError:
                 pass
-            old = read(current)
-            if old != data:
-                if old is not None:
-                    stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
-                    dest, i = os.path.join(folder, f'{PREFIX}{stamp}{SUFFIX}'), 1
-                    while os.path.exists(dest):
-                        dest, i = os.path.join(folder, f'{PREFIX}{stamp}-{i}{SUFFIX}'), i + 1
-                    write_closed(dest, old)
-                    api.debug(f'flake.lock changed, the one before is {os.path.basename(dest)}')
-                    for b in listing()[keep:]:
-                        try:
-                            os.remove(os.path.join(folder, b['name']))
-                        except OSError:
-                            pass
-                write_closed(current, data)
+            items = listing()
+            old = read(legacy)
+            if old is not None:
+                if not items and old != data:
+                    save(old)
+                os.remove(legacy)
+                items = listing()
+            if not items or read(os.path.join(folder, items[0]['name'])) != data:
+                save(data)
+                for b in listing()[keep:]:
+                    try:
+                        os.remove(os.path.join(folder, b['name']))
+                    except OSError:
+                        pass
             seen['stat'] = stat
 
     def watch():
@@ -142,11 +149,12 @@ def setup(api):
     def backups(req):
         check()
         items = listing()
-        newer = read(lock_file) or read(current)
-        for b in items:
-            data = read(os.path.join(folder, b['name']))
-            b['changes'] = changes(data, newer) if data is not None and newer is not None else []
-            newer = data
+        now = read(lock_file)
+        datas = [read(os.path.join(folder, b['name'])) for b in items]
+        for i, b in enumerate(items):
+            older = datas[i + 1] if i + 1 < len(datas) else None
+            b['changes'] = changes(older, datas[i]) if older is not None and datas[i] is not None else []
+            b['current'] = i == 0 and datas[i] == now
         return {'backups': items}
 
     def named(req):
@@ -161,14 +169,14 @@ def setup(api):
         data = read(named(req))
         if data is None:
             raise api.Error(500, 'the backup could not be read')
-        check()     # a change not yet seen is backed up before it is overwritten
+        check()     # a lock not yet seen is saved before it is overwritten
         try:
             # In place, so flake.lock keeps its owner and mode.
             with open(lock_file, 'wb') as f:
                 f.write(data)
         except OSError as e:
             raise api.Error(500, f'could not write flake.lock: {e.strerror}')
-        check()     # and the lock just replaced becomes a backup, so this can be undone
+        check()     # and the one written is the newest, so the one before can be put back
         return {'ok': True}
 
     def delete(req):

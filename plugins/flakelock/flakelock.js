@@ -1,7 +1,8 @@
-// The flakelock plugin: one button in the header, "Lock", beside System. Its menu lists the
-// copies of flake.lock the server kept from before each change to it (flakelock.py), newest
-// first, each with the inputs that changed after it and their dates. Pressing one writes it
-// over flake.lock after a question; the ✕ deletes it. The list is read each time it opens.
+// The flakelock plugin: one button in the header, "Lock", beside System. Its menu lists every
+// flake.lock the server saved (flakelock.py), newest first, each with the inputs it changed
+// from the one before and their dates. The newest is the one in use, marked and not pressable;
+// pressing another writes it over flake.lock after a question; the ✕ deletes it. The list is
+// read each time it opens.
 
 eznix.addButton('header', {
   id: 'flakelock-btn', tooltip: 'Restore flake.lock from before an update',
@@ -32,9 +33,14 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
   const items = [{ label: list.length ? 'Restore flake.lock' : 'flake.lock: no backups yet', disabled: true }];
   list.forEach(b => {
     const names = (b.changes || []).map(c => c.name);
+    const label = new Date(b.mtime * 1000).toLocaleString() + (names.length ? '  ·  ' + names.join(', ') : '');
+    if (b.current) {
+      items.push({ label: label + '  (in use)', title: _flakeLockChanges(b.changes, 'The flake.lock in use'), disabled: true });
+      return;
+    }
     items.push({
-      label: new Date(b.mtime * 1000).toLocaleString() + (names.length ? '  ·  ' + names.join(', ') : ''),
-      title: _flakeLockChanges(b.changes),
+      label,
+      title: _flakeLockChanges(b.changes, 'Restore this flake.lock'),
       danger: true,
       onclick: () => restoreFlakeLock(b),
       aside: { label: '✕', title: 'Delete this backup', stay: true,
@@ -44,22 +50,22 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
   showContextMenu(anchor, items, { triggerEl: btn, reopen });
 }
 
-// The tooltip: each input with the date it was locked at here and after.
-function _flakeLockChanges(changes) {
-  if (!changes || !changes.length) return 'Restore this flake.lock';
+// The tooltip: each input this lock changed, with its date in the one before and in this one.
+function _flakeLockChanges(changes, first) {
+  if (!changes || !changes.length) return first;
   const day = t => t ? new Date(t * 1000).toLocaleDateString() : 'none';
-  return 'Restore this flake.lock\n' + changes.map(c => c.name + ': ' + day(c.before) + ' → ' + day(c.after)).join('\n');
+  return first + '\n' + changes.map(c => c.name + ': ' + day(c.before) + ' → ' + day(c.after)).join('\n');
 }
 
 async function restoreFlakeLock(b) {
   const when = new Date(b.mtime * 1000).toLocaleString();
-  if (!confirm('Write the flake.lock from before ' + when + ' over the current one?\n\n' +
-               'The current one is kept as a backup, so this can be undone the same way.')) return;
+  if (!confirm('Write the flake.lock of ' + when + ' over the one in use?\n\n' +
+               'The one in use stays in the list, so this can be undone the same way.')) return;
   try {
     const res = await apiFetch('/plugin/flakelock/restore?name=' + encodeURIComponent(b.name), { method: 'POST' });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setStatus('Not restored: ' + (data.error || res.status), 6000, 'err'); return; }
-    setStatus('Restored flake.lock from before ' + when, 4000, 'ok');
+    setStatus('Restored the flake.lock of ' + when, 4000, 'ok');
   } catch (e) {
     setStatus('Not restored: ' + e.message, 6000, 'err');
   }
