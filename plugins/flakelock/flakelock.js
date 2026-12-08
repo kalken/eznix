@@ -1,6 +1,6 @@
 // The flakelock plugin: one button in the header, "Lock", beside System. Its menu lists every
-// flake.lock the server saved (flakelock.py), newest first, each with the inputs it changed
-// from the one before and their dates. The one in use (the newest) is marked and not pressable;
+// flake.lock the server saved (flakelock.py), newest first, by date, the inputs it changed
+// from the one before in the tooltip. The one in use (the newest) is marked and not pressable;
 // pressing another writes it over flake.lock after a question; the ✕ deletes it. The list is
 // read each time it opens.
 
@@ -32,8 +32,9 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
   } catch (e) { /* the empty line below, then */ }
   const items = [{ label: list.length ? 'Restore' : 'Restore: no backups yet', disabled: true }];
   list.forEach(b => {
-    const names = (b.changes || []).map(c => c.name);
-    const label = new Date(b.mtime * 1000).toLocaleString() + (names.length ? '  ·  ' + names.join(', ') : '');
+    // Only the date: the inputs it changed are in the tooltip (in the line they made it as long
+    // as a full update's list of inputs, inputs of inputs included).
+    const label = new Date(b.mtime * 1000).toLocaleString();
     if (b.current) {
       items.push({ label: label + '  (in use)', title: _flakeLockChanges(b.changes, 'The flake.lock in use'), disabled: true });
       return;

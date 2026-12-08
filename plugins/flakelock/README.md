@@ -7,7 +7,7 @@ day a `nix flake update` brings something that does not build.
 
 - Looks at `flake.lock` every few seconds for as long as eznix runs, with or without a page open
 - The lock that is there when eznix starts is saved at once, and every new one the moment it is seen, whatever wrote it: `nix flake update`, a rebuild that rewrote it, an editor. So the lock from before an update is always already saved
-- One **Lock** button in the header, beside System: the saved locks, newest first, each with the inputs it changed (the tooltip has their dates). The newest is the one in use. Press another to write it over `flake.lock`; the ✕ deletes it
+- One **Lock** button in the header, beside System: the saved locks, newest first, each by its date, the inputs it changed in the tooltip. The newest is the one in use. Press another to write it over `flake.lock`; the ✕ deletes it
 - A lock is kept once: after a restore, or an update that brings back an earlier lock, that backup moves to the top instead of being saved again. So the list is in the order the locks were last in use, and the oldest that go are the ones unused the longest
 - The backups are in eznix's state folder, under `flakelock/`, never in the flake
 
