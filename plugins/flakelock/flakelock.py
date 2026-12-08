@@ -1,7 +1,6 @@
 """Server half of the flakelock plugin: a copy of every flake.lock there has been.
 
-  GET  backups          the backups, newest first, each with the inputs it changed from the
-                        one before it, and `current` on the one flake.lock is now
+  GET  backups          the backups, newest first, `current` on the one flake.lock is now
   POST restore?name=N   write a backup over flake.lock
   POST delete?name=N    remove one
 
@@ -22,7 +21,6 @@ Settings ([plugin.flakelock] in eznix.toml):
   interval  seconds between looks at flake.lock (default 5)
 """
 import datetime
-import json
 import os
 import re
 import threading
@@ -141,34 +139,12 @@ def setup(api):
                 api.debug(f'check failed: {e}')
             time.sleep(interval)
 
-    def nodes(data):
-        try:
-            return json.loads(data).get('nodes', {})
-        except (ValueError, AttributeError, TypeError):
-            return {}
-
-    def changes(before, after):
-        """The inputs whose locked revision differs, with the date of each side."""
-        a, b = nodes(before), nodes(after)
-        out = []
-        for name in sorted(set(a) | set(b)):
-            la, lb = a.get(name, {}).get('locked'), b.get(name, {}).get('locked')
-            if la == lb or name == 'root':
-                continue
-            out.append({'name': name,
-                        'before': (la or {}).get('lastModified'),
-                        'after': (lb or {}).get('lastModified')})
-        return out
-
     def backups(req):
         check()
         items = listing()
         now = read(lock_file)
-        datas = [read(os.path.join(folder, b['name'])) for b in items]
-        for i, b in enumerate(items):
-            older = datas[i + 1] if i + 1 < len(datas) else None
-            b['changes'] = changes(older, datas[i]) if older is not None and datas[i] is not None else []
-            b['current'] = datas[i] == now
+        for b in items:
+            b['current'] = read(os.path.join(folder, b['name'])) == now
         return {'backups': items}
 
     def named(req):

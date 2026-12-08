@@ -1,8 +1,7 @@
 // The flakelock plugin: one button in the header, "Lock", beside System. Its menu lists every
-// flake.lock the server saved (flakelock.py), newest first, by date, the inputs it changed
-// from the one before in the tooltip. The one in use (the newest) is marked and not pressable;
-// pressing another writes it over flake.lock after a question; the ✕ deletes it. The list is
-// read each time it opens.
+// flake.lock the server saved (flakelock.py), newest first, by date. The one in use (the
+// newest) is marked and not pressable; pressing another writes it over flake.lock after a
+// question; the ✕ deletes it. The list is read each time it opens.
 
 eznix.addButton('header', {
   id: 'flakelock-btn', tooltip: 'Restore flake.lock from before an update',
@@ -32,16 +31,16 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
   } catch (e) { /* the empty line below, then */ }
   const items = [{ label: list.length ? 'Restore' : 'Restore: no backups yet', disabled: true }];
   list.forEach(b => {
-    // Only the date: the inputs it changed are in the tooltip (in the line they made it as long
-    // as a full update's list of inputs, inputs of inputs included).
+    // Only the date. The inputs it changed were in the line, then in the tooltip: a full
+    // update's list of inputs, inputs of inputs included, was more than anyone needed.
     const label = new Date(b.mtime * 1000).toLocaleString();
     if (b.current) {
-      items.push({ label: label + '  (in use)', title: _flakeLockChanges(b.changes, 'The flake.lock in use'), disabled: true });
+      items.push({ label: label + '  (in use)', disabled: true });
       return;
     }
     items.push({
       label,
-      title: _flakeLockChanges(b.changes, 'Restore this flake.lock'),
+      title: 'Restore flake.lock',
       danger: true,
       onclick: () => restoreFlakeLock(b),
       aside: { label: '✕', title: 'Delete this backup', stay: true,
@@ -49,13 +48,6 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
     });
   });
   showContextMenu(anchor, items, { triggerEl: btn, reopen });
-}
-
-// The tooltip: each input this lock changed, with its date in the one before and in this one.
-function _flakeLockChanges(changes, first) {
-  if (!changes || !changes.length) return first;
-  const day = t => t ? new Date(t * 1000).toLocaleDateString() : 'none';
-  return first + '\n' + changes.map(c => c.name + ': ' + day(c.before) + ' → ' + day(c.after)).join('\n');
 }
 
 async function restoreFlakeLock(b) {
