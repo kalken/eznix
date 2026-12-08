@@ -30,7 +30,7 @@ async function renderFlakeLockMenu(anchor, btn, reopen) {
     const res = await apiFetch('/plugin/flakelock/backups');
     if (res.ok) list = (await res.json()).backups || [];
   } catch (e) { /* the empty line below, then */ }
-  const items = [{ label: list.length ? 'Restore flake.lock' : 'flake.lock: no backups yet', disabled: true }];
+  const items = [{ label: list.length ? 'Restore' : 'Restore: no backups yet', disabled: true }];
   list.forEach(b => {
     const names = (b.changes || []).map(c => c.name);
     const label = new Date(b.mtime * 1000).toLocaleString() + (names.length ? '  ·  ' + names.join(', ') : '');
