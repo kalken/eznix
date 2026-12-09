@@ -2,13 +2,17 @@
    the user sent on 2026-10-13, read as THEMES.md says ("A theme from a screenshot") and
    checked against BreezeDark.colors (breeze 6.7), whose Window, View and Header colours the
    picture has to the digit:
-   - the toolbar and the Places panel, the scheme's Window colour (#202326), are the bars
-     and the sections; the file list, its View colour (#141618), the editor's page;
+   - the title bar and the toolbar of a focused window, the scheme's Header colour
+     (#292c30), are the bars and the sections; the file list, its View colour (#141618), the
+     editor's page. (It was the Window colour, #202326, from 2026-10-13: the screenshot was of
+     a window without focus, whose header Plasma draws in Header[Inactive], #202326. A
+     focused Dolphin, sent on 2026-12-09, has #292c30 from the title bar down through the
+     toolbar, measured in the picture and in BreezeDark.colors.)
    - a button's and a field's line is Dolphin's line between panels, #4c4e51; the thin
      lines of the page (round a section, inside one, along a bar) are dimmer, #35383c,
      since the user found Dolphin's too bright for them;
-   - a button is the scheme's Button colour (#292c30); Dolphin's own toolbar buttons have
-     no fill at all, which a button here cannot be without changing more than colours;
+   - a button is the scheme's Button colour (#292c30), the bars' own, so it is its line
+     that shows; Dolphin's toolbar buttons have no fill at all either;
    - a tab is a name with nothing behind it, as an entry of Places, and the open one is
      filled as the selected entry, #1b4155, its text unchanged. (What is marked anywhere
      else has that blue too: a menu's entry under the pointer, a drop target. The scheme
@@ -27,13 +31,13 @@
      and a browser that darkens light pages by force leaves the page alone. */
   --color-scheme: dark;
   /* ── Base palette ── */
-  --bg:   #202326;
-  --bg2:  #202326;
+  --bg:   #292c30;
+  --bg2:  #292c30;
   --bg3:  #292c30;
   --bg4:  #3b4045;
   --text:  #fcfcfc;
   --text2: #a1a9b1;
-  --text3: color-mix(in srgb, #a1a9b1 70%, #202326);
+  --text3: color-mix(in srgb, #a1a9b1 70%, #292c30);
   --accent:  #3daee9;
   --accent2: #1d99f3;
   /* The NixOS logo, every other arm: the two Breeze blues. */
@@ -79,11 +83,11 @@
   --tab-border:        transparent;
 
   /* ── Semantic badges ── */
-  --required-bg:   color-mix(in srgb, #da4453 16%, #202326);
+  --required-bg:   color-mix(in srgb, #da4453 16%, #292c30);
   --required-text: var(--red);
-  --error-bg:      color-mix(in srgb, #da4453 10%, #202326);
-  --success-bg:    color-mix(in srgb, #27ae60 12%, #202326);
-  --success-border: color-mix(in srgb, #27ae60 35%, #202326);
+  --error-bg:      color-mix(in srgb, #da4453 10%, #292c30);
+  --success-bg:    color-mix(in srgb, #27ae60 12%, #292c30);
+  --success-border: color-mix(in srgb, #27ae60 35%, #292c30);
 
   /* ── Nix expression fields ── */
   --expr-border: #35383c;

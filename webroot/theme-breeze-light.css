@@ -1,8 +1,10 @@
 /* Breeze Light — KDE Plasma's light colour scheme, made as theme-breeze-dark.css is (see
    there) from a screenshot of the same Dolphin window in the light scheme, sent by the user
    on 2026-10-13 and checked against BreezeLight.colors (breeze 6.7):
-   - the toolbar and the Places panel, the scheme's Window colour (#eff0f1), are the bars
-     and the sections; the file list, its View colour (white), the editor's page;
+   - the title bar and the toolbar of a focused window, the scheme's Header colour
+     (#dee0e2), are the bars and the sections; the file list, its View colour (white), the
+     editor's page. (It was the Window colour, #eff0f1, from 2026-10-13, which is the header
+     of a window without focus, Header[Inactive]; see theme-breeze-dark.css.)
    - every thin line is Dolphin's, #c6c8c9, and so is a button's and a field's;
    - a button is the scheme's Button colour (#fcfcfc), lighter than the bar it stands on as
      Plasma's are, and darkens a little under the pointer: as a step darker than the bar,
@@ -10,20 +12,20 @@
    - a tab is a name with nothing behind it, and the open one is filled as the selected
      entry of Places, #c2e0f5, its text unchanged, as is whatever else is marked.
    Until 2026-10-13 the page was the Window colour with white cards, and then for some hours
-   white with the bars and cards in the Header colour (#dee0e2), which is Dolphin's title bar
-   and not its toolbar. */
+   white with the bars and cards in the Header colour (#dee0e2), taken back then as the title
+   bar's alone; a focused Dolphin has it on the toolbar too. */
 :root {
   /* Light or dark: what the browser draws by itself (a menu's list, a date picker) follows it,
      and a browser that darkens light pages by force leaves the page alone. */
   --color-scheme: only light;
   /* ── Base palette ── */
-  --bg:   #eff0f1;
-  --bg2:  #eff0f1;
+  --bg:   #dee0e2;
+  --bg2:  #dee0e2;
   --bg3:  #fcfcfc;
   --bg4:  #eaecee;
   --text:  #232629;
   --text2: #535b63;
-  --text3: color-mix(in srgb, #232629 45%, #eff0f1);
+  --text3: color-mix(in srgb, #232629 45%, #dee0e2);
   --accent:  #2980b9;
   --accent2: #3daee9;
   /* The NixOS logo, every other arm: the two Breeze blues. */
@@ -69,11 +71,11 @@
   --tab-border:        transparent;
 
   /* ── Semantic badges ── */
-  --required-bg:   color-mix(in srgb, #c7303f 10%, #eff0f1);
+  --required-bg:   color-mix(in srgb, #c7303f 10%, #dee0e2);
   --required-text: var(--red);
-  --error-bg:      color-mix(in srgb, #c7303f 8%, #eff0f1);
-  --success-bg:    color-mix(in srgb, #1e8e4e 12%, #eff0f1);
-  --success-border: color-mix(in srgb, #1e8e4e 40%, #eff0f1);
+  --error-bg:      color-mix(in srgb, #c7303f 8%, #dee0e2);
+  --success-bg:    color-mix(in srgb, #1e8e4e 12%, #dee0e2);
+  --success-border: color-mix(in srgb, #1e8e4e 40%, #dee0e2);
 
   /* ── Nix expression fields ── */
   --expr-border: #cfd3d7;
