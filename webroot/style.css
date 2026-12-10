@@ -483,7 +483,10 @@ input[type=text].key-rename-input {
    sub-section's name as below its values). Not inside a list object, which sets the room
    round its values itself. */
 .field-group { padding-bottom: 4px; }
-.section.nest-card > .section-body > .field-group, .array-obj-fields > .field-group { padding-bottom: 0; }
+/* Nor in a section nested deeper than a sub-section (menus.Netns): its values end where the
+   next row starts, as in the sub-section around it (the user's wish, 2026-12-10). */
+.section.nest-card > .section-body > .field-group, .array-obj-fields > .field-group,
+.section.nest:not(.nest-top):not(.nest-card) > .section-body > .field-group { padding-bottom: 0; }
 /* Every section can be folded away by a click on its name (.foldable; from the third level
    down only until 2026-10-12), and starts out folded or not by the collapseLevel setting
    (.collapsed, see _setNestDepths()). There is no arrow in front of the name, at any level,
