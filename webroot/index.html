@@ -3494,7 +3494,9 @@ function buildTooltip(opt, typeLabel) {
     html += `<div class="tt-desc">${mdToHtml(opt.description)}</div>`;
   }
   if (opt) {
-    const hasDefault = opt.default !== undefined && opt.default !== null && opt.default !== 'null';
+    // JSON null: the option has no default. The string 'null' is a real default of null,
+    // which often means something (both protocols, automatic, off), so it is shown.
+    const hasDefault = opt.default !== undefined && opt.default !== null;
     const hasExample = opt.example !== undefined && opt.example !== null;
     if (hasDefault || hasExample) {
       html += '<div class="tt-meta">';
