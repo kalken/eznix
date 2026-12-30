@@ -47,17 +47,12 @@
 
       checks = forAllSystems (pkgs: import ./nix/checks.nix { inherit pkgs self; });
 
-      # pkgs.eznix, and its parts as pkgs.eznix.autocomplete / pkgs.eznix.terminal (also
-      # pkgs.eznix-autocomplete, pkgs.eznix-terminal), for a configuration that wants one of
-      # them without the modules.
-      overlays.default =
-        final: _prev:
-        let
-          p = final.callPackage ./nix/packages.nix { version = self.shortRev or "dev"; };
-        in
-        {
-          inherit (p) eznix eznix-terminal eznix-autocomplete;
-        };
+      # ./overlay.nix, with the commit as the version.
+      overlays.default = nixpkgs.lib.composeExtensions (import ./overlay.nix) (
+        _final: prev: {
+          eznix-scope = prev.eznix-scope.override { version = self.shortRev or "dev"; };
+        }
+      );
 
       # The folder of *.json files eznix edits, as a module for `imports`:
       #   eznix.lib.jsonDir ./eznix
