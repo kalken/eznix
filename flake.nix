@@ -50,7 +50,7 @@
       # ./overlay.nix, with the commit as the version.
       overlays.default = nixpkgs.lib.composeExtensions (import ./overlay.nix) (
         _final: prev: {
-          eznix-scope = prev.eznix-scope.override { version = self.shortRev or "dev"; };
+          eznix-scope = prev.eznix-scope.overrideScope (_: _: { version = self.shortRev or "dev"; });
         }
       );
 
