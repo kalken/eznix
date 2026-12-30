@@ -19,8 +19,7 @@ self:
   ...
 }:
 let
-  packages = import ./packages.nix {
-    inherit pkgs;
+  packages = pkgs.callPackage ./packages.nix {
     version = self.shortRev or "dev";
   };
   user = config.system.primaryUser;

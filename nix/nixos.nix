@@ -19,8 +19,7 @@ self:
 }:
 let
   cfg = config.services.eznix;
-  packages = import ./packages.nix {
-    inherit pkgs;
+  packages = pkgs.callPackage ./packages.nix {
     version = self.shortRev or "dev";
   };
   stateDir = "/var/lib/eznix";

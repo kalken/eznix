@@ -22,8 +22,7 @@ let
     flake = tilde config.services.eznix.flake;
     configDir = tilde config.services.eznix.configDir;
   };
-  packages = import ./packages.nix {
-    inherit pkgs;
+  packages = pkgs.callPackage ./packages.nix {
     version = self.shortRev or "dev";
   };
   stateDir = "${config.xdg.stateHome}/eznix";
