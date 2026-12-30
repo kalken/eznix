@@ -47,12 +47,7 @@
 
       checks = forAllSystems (pkgs: import ./nix/checks.nix { inherit pkgs self; });
 
-      # ./overlay.nix, with the commit as the version.
-      overlays.default = nixpkgs.lib.composeExtensions (import ./overlay.nix) (
-        _final: prev: {
-          eznix-scope = prev.eznix-scope.overrideScope (_: _: { version = self.shortRev or "dev"; });
-        }
-      );
+      overlays.default = import ./overlay.nix;
 
       # The folder of *.json files eznix edits, as a module for `imports`:
       #   eznix.lib.jsonDir ./eznix
